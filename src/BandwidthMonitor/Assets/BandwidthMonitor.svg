@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="sea" cx="38%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#4FC3F7" />
+      <stop offset="1" stop-color="#0D47A1" />
+    </radialGradient>
+    <path id="down" d="M66 40 H106 V132 H130 L86 214 L42 132 H66 Z" />
+    <path id="up" d="M150 216 H190 V124 H214 L170 42 L126 124 H150 Z" />
+  </defs>
+
+  <!-- Globe -->
+  <circle cx="128" cy="128" r="116" fill="url(#sea)" />
+  <g fill="none" stroke="#B3E5FC" stroke-opacity="0.75" stroke-width="6">
+    <ellipse cx="128" cy="128" rx="50" ry="116" />
+    <path d="M128 12 V244 M12 128 H244 M27 70 H229 M27 186 H229" />
+  </g>
+  <circle cx="128" cy="128" r="116" fill="none" stroke="#0A3576" stroke-width="6" />
+
+  <!-- Download and upload arrows, outlined in white to stand clear of the globe -->
+  <g stroke="#FFFFFF" stroke-width="14" stroke-linejoin="round">
+    <use xlink:href="#down" />
+    <use xlink:href="#up" />
+  </g>
+  <use xlink:href="#down" fill="#43A047" />
+  <use xlink:href="#up" fill="#FB8C00" />
+</svg>

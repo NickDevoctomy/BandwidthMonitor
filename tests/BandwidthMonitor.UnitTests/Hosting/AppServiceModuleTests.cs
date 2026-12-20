@@ -23,6 +23,7 @@ public sealed class AppServiceModuleTests
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddSingleton(Substitute.For<IControlTransport>());
         services.AddSingleton(Substitute.For<ITokenStore>());
+        services.AddSingleton(Substitute.For<System.Net.Http.IHttpClientFactory>());
         services.AddSingleton(Substitute.For<IServiceManager>());
         services.AddSingleton(Substitute.For<IShellLauncher>());
         services.AddSingleton(Substitute.For<IAppLifetime>());

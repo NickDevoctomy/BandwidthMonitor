@@ -15,7 +15,7 @@ public sealed class ControlRequestHandlerTests
     private readonly IMonitorScheduler _scheduler = Substitute.For<IMonitorScheduler>();
     private readonly InMemoryTokenStore _tokens = new();
     private readonly ControlJson _json = new();
-    private readonly MonitorSettings _current = new() { HomeAssistantUrl = "http://ha.local:8123" };
+    private readonly MonitorSettings _current = new() { HomeAssistantUrl = "http://ha.local:8123", DownloadEntityId = "input_number.download", UploadEntityId = "input_number.upload" };
 
     public ControlRequestHandlerTests()
     {

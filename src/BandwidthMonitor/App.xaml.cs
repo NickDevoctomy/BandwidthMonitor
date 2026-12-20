@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using BandwidthMonitor.Core.HomeAssistant;
 using BandwidthMonitor.Core.Hosting;
 using BandwidthMonitor.Core.Settings;
 using BandwidthMonitor.Core.Threading;
@@ -80,6 +81,7 @@ public partial class App : Application
                 retainedFileCountLimit: 7,
                 formatProvider: CultureInfo.InvariantCulture));
 
+        services.AddHttpClient(HomeAssistantClient.HttpClientName, client => client.Timeout = HomeAssistantClient.RequestTimeout);
         services.AddSingleton<IAppPaths>(serviceData);
         services.AddSingleton<IUiDispatcher>(new WpfUiDispatcher(Dispatcher));
         services.AddSingleton<IAppLifetime>(new WpfAppLifetime(this));

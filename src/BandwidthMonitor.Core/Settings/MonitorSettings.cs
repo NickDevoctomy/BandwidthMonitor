@@ -41,11 +41,11 @@ public sealed record MonitorSettings
     /// <summary>Gets the Home Assistant base URL, for example <c>http://homeassistant.local:8123</c>. Empty turns updates off.</summary>
     public string HomeAssistantUrl { get; init; } = string.Empty;
 
-    /// <summary>Gets the <c>input_number</c> entity that receives the download speed.</summary>
-    public string DownloadEntityId { get; init; } = "input_number.nickpc_download_mbps";
+    /// <summary>Gets the <c>input_number</c> entity that receives the download speed. Required when <see cref="HomeAssistantUrl"/> is set.</summary>
+    public string DownloadEntityId { get; init; } = string.Empty;
 
-    /// <summary>Gets the <c>input_number</c> entity that receives the upload speed.</summary>
-    public string UploadEntityId { get; init; } = "input_number.nickpc_upload_mbps";
+    /// <summary>Gets the <c>input_number</c> entity that receives the upload speed. Required when <see cref="HomeAssistantUrl"/> is set.</summary>
+    public string UploadEntityId { get; init; } = string.Empty;
 
     /// <summary>Checks the settings.</summary>
     /// <returns>Why the settings are invalid, or <see langword="null"/> when they are valid.</returns>

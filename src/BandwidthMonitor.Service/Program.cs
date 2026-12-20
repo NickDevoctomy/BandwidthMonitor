@@ -40,7 +40,7 @@ internal static class Program
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level:u3}] {SourceContext}: {Message:lj}{NewLine}{Exception}",
                 formatProvider: CultureInfo.InvariantCulture));
 
-        services.AddHttpClient(HomeAssistantClient.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddHttpClient(HomeAssistantClient.HttpClientName, client => client.Timeout = HomeAssistantClient.RequestTimeout);
         services.AddSingleton<IAppPaths>(paths);
 
         IServiceModule[] modules = [new MonitoringServiceModule(), new InteropServiceModule()];

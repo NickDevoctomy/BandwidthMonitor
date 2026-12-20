@@ -4,7 +4,7 @@ namespace BandwidthMonitor.Core.UnitTests.Settings;
 
 public sealed class MonitorSettingsTests
 {
-    private static readonly MonitorSettings Valid = new() { HomeAssistantUrl = "http://ha.local:8123" };
+    private static readonly MonitorSettings Valid = new() { HomeAssistantUrl = "http://ha.local:8123", DownloadEntityId = "input_number.download", UploadEntityId = "input_number.upload" };
 
     public static TheoryData<MonitorSettings, string?> Cases => new()
     {
@@ -68,7 +68,7 @@ public sealed class MonitorSettingsTests
         Assert.True(settings.AcceptSpeedtestLicense);
         Assert.Equal(180, settings.SpeedtestTimeoutSeconds);
         Assert.Equal(string.Empty, settings.HomeAssistantUrl);
-        Assert.Equal("input_number.nickpc_download_mbps", settings.DownloadEntityId);
-        Assert.Equal("input_number.nickpc_upload_mbps", settings.UploadEntityId);
+        Assert.Equal(string.Empty, settings.DownloadEntityId);
+        Assert.Equal(string.Empty, settings.UploadEntityId);
     }
 }

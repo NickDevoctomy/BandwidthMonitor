@@ -7,6 +7,7 @@
     <RootNamespace>BandwidthMonitor</RootNamespace>
     <AssemblyName>BandwidthMonitor</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\BandwidthMonitor.ico</ApplicationIcon>
     <Description>The Bandwidth Monitor tray app: shows the latest result and controls the service.</Description>
   </PropertyGroup>
 
@@ -21,6 +22,11 @@
   <ItemGroup>
     <ProjectReference Include="..\BandwidthMonitor.Core\BandwidthMonitor.Core.csproj" />
     <ProjectReference Include="..\BandwidthMonitor.Interop\BandwidthMonitor.Interop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The window icon. The SVG is its source: scripts\build-icon.ps1 builds the .ico from it. -->
+    <Resource Include="Assets\BandwidthMonitor.ico" />
   </ItemGroup>
 
   <ItemGroup>

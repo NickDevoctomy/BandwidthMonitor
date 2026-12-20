@@ -18,6 +18,10 @@ Assistant, with a tray app that shows the latest result, starts and stops the se
     short notification. The menu and the notification only say that something failed: the error itself is in the
     service log (**Open Log**).
 - The Home Assistant token is kept in Windows Credential Manager, never in a file.
+- **Test** in Settings checks the Home Assistant URL, token and both entities: it reads each entity's value and sets
+  it to that same value, so nothing changes. It uses the values in the dialog (saved or not), and the typed token or
+  else the saved one, and works while the service is stopped. The result shows under the entities; failures are also
+  in the tray log.
 
 ## Requirements
 
@@ -32,7 +36,8 @@ Assistant, with a tray app that shows the latest result, starts and stops the se
    service, and adds the tray app to the all-users Startup folder and the Start menu.
 3. In the tray icon's **Settings...**:
    - Set **Speedtest program** to the full path of `speedtest.exe` (see "Service account" below).
-   - Enter the Home Assistant **URL** and **Access token**.
+   - Enter the Home Assistant **URL**, **Access token** and the two entities.
+   - Click **Test** to check them before saving (see below).
 4. Coming from the PowerShell script: delete `BandwidthMonitor.lnk` from your Startup folder
    (`shell:startup`), or the script will run alongside the service.
 
@@ -53,8 +58,8 @@ last one.
 | `AcceptSpeedtestLicense` | `true` | Pass `--accept-license --accept-gdpr`. Needed: the service account has never accepted Ookla's terms. |
 | `SpeedtestTimeoutSeconds` | `180` | Stop a test that runs longer, 30 to 900 seconds. |
 | `HomeAssistantUrl` | empty | Base URL, for example `http://homeassistant.local:8123`. Empty turns updates off. |
-| `DownloadEntityId` | `input_number.nickpc_download_mbps` | Entity that receives the download speed. |
-| `UploadEntityId` | `input_number.nickpc_upload_mbps` | Entity that receives the upload speed. |
+| `DownloadEntityId` | `""` | Entity that receives the download speed, e.g. `input_number.download_mbps`. Required when `HomeAssistantUrl` is set. |
+| `UploadEntityId` | `""` | Entity that receives the upload speed, e.g. `input_number.upload_mbps`. Required when `HomeAssistantUrl` is set. |
 
 Speeds are megabits per second (10^6 bits), as speedtest.net reports them, to two decimals.
 
@@ -108,6 +113,18 @@ dotnet test BandwidthMonitor.slnx
 
 Each step's full output is in `artifacts/logs`.
 
+### App icon
+
+- `src/BandwidthMonitor/Assets/BandwidthMonitor.svg` is the source. `BandwidthMonitor.ico` beside it is built from
+  it and committed, so builds don't need any image tools.
+- The `.ico` is the tray exe's icon, the Settings window's icon, and the MSI's shortcut and Add/Remove Programs icon.
+  The notification-area icon is separate: the system information and warning icons, to show the service's state.
+- After changing the SVG, rebuild the `.ico` (needs ImageMagick 7, `magick.exe`, on PATH):
+
+```powershell
+.\scripts\build-icon.ps1
+```
+
 ### Version numbers
 
 - Every assembly, both exes and the MSI share one version: `VersionPrefix.<revision>`, e.g. `1.0.0.18604`.
@@ -138,9 +155,11 @@ Each step's full output is in `artifacts/logs`.
   the service controller and the shell.
 - `src/BandwidthMonitor.Service`: the service's composition root.
 - `src/BandwidthMonitor` (WPF): the tray app: composition root, view models, the Settings window and the tray icon.
+  `Assets/` holds the app icon.
 - `tests/BandwidthMonitor.Core.UnitTests`, `tests/BandwidthMonitor.UnitTests`: unit tests; `tests/Shared/` holds test
   doubles compiled into both.
 - `installer/`: the WiX MSI. `scripts/build-installer.ps1` builds it.
+- `scripts/build-icon.ps1`: builds the app icon from its SVG.
 
 ### Test coverage policy
 

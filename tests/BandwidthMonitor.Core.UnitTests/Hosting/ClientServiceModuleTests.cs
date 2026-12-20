@@ -1,4 +1,5 @@
 using BandwidthMonitor.Core.Control;
+using BandwidthMonitor.Core.HomeAssistant;
 using BandwidthMonitor.Core.Hosting;
 using BandwidthMonitor.Core.Native;
 using BandwidthMonitor.Core.Settings;
@@ -19,6 +20,7 @@ public sealed class ClientServiceModuleTests
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddSingleton(Substitute.For<IControlTransport>());
         services.AddSingleton(Substitute.For<ITokenStore>());
+        services.AddSingleton(Substitute.For<IHttpClientFactory>());
         services.AddSingleton<IAppPaths>(new AppPaths(@"C:\data"));
 
         // Act
@@ -30,6 +32,7 @@ public sealed class ClientServiceModuleTests
         Assert.IsType<TokenSynchronizer>(provider.GetRequiredService<ITokenSynchronizer>());
         Assert.IsType<SettingsStore>(provider.GetRequiredService<ISettingsStore>());
         Assert.IsType<ApplicationStarter>(provider.GetRequiredService<IApplicationStarter>());
+        Assert.IsType<HomeAssistantClient>(provider.GetRequiredService<IHomeAssistantClient>());
     }
 
     [Fact]

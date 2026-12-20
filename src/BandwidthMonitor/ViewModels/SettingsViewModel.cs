@@ -1,16 +1,21 @@
+using System.Globalization;
 using System.IO;
+using System.Net.Http;
 using BandwidthMonitor.Core.Control;
+using BandwidthMonitor.Core.HomeAssistant;
 using BandwidthMonitor.Core.Native;
 using BandwidthMonitor.Core.Settings;
 using BandwidthMonitor.Hosting;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 
 namespace BandwidthMonitor.ViewModels;
 
 /// <summary>
 /// The Settings dialog. Settings are changed through the running service; the token is kept in the user's
 /// Credential Manager, so it can be set before the service is started, and is passed to the service when it runs.
+/// The Home Assistant test runs from here, with the values in the dialog, so they can be checked before saving.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -19,6 +24,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly ISettingsStore _store;
     private readonly ITokenStore _userTokens;
     private readonly IDialogService _dialogs;
+    private readonly IHomeAssistantClient _homeAssistant;
+    private readonly ILogger<SettingsViewModel> _logger;
     private MonitorSettings _loaded = new();
 
     /// <summary>
@@ -29,13 +36,24 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <param name="store">Reads the settings file while the service is stopped.</param>
     /// <param name="userTokens">The signed-in user's copy of the token.</param>
     /// <param name="dialogs">Picks the speedtest program.</param>
-    public SettingsViewModel(IServiceManager service, IControlClient client, ISettingsStore store, ITokenStore userTokens, IDialogService dialogs)
+    /// <param name="homeAssistant">Runs the Home Assistant test.</param>
+    /// <param name="logger">Logs the Home Assistant test's result.</param>
+    public SettingsViewModel(
+        IServiceManager service,
+        IControlClient client,
+        ISettingsStore store,
+        ITokenStore userTokens,
+        IDialogService dialogs,
+        IHomeAssistantClient homeAssistant,
+        ILogger<SettingsViewModel> logger)
     {
         _service = service;
         _client = client;
         _store = store;
         _userTokens = userTokens;
         _dialogs = dialogs;
+        _homeAssistant = homeAssistant;
+        _logger = logger;
         Apply(_loaded);
     }
 
@@ -102,6 +120,14 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets the reason the last load or save failed, or <see langword="null"/>.</summary>
     [ObservableProperty]
     public partial string? ErrorMessage { get; private set; }
+
+    /// <summary>Gets the Home Assistant test's progress or result, or <see langword="null"/> before the first test.</summary>
+    [ObservableProperty]
+    public partial string? TestResult { get; private set; }
+
+    /// <summary>Gets a value indicating whether the last Home Assistant test passed.</summary>
+    [ObservableProperty]
+    public partial bool TestPassed { get; private set; }
 
     /// <summary>Gets a description of the token's state, shown beside the token box.</summary>
     public string TokenStatusText => NewToken.Length > 0
@@ -267,6 +293,63 @@ public sealed partial class SettingsViewModel : ObservableObject
         HasSavedToken = false;
         ErrorMessage = null;
     }
+
+    /// <summary>
+    /// Checks the Home Assistant URL, token and both entities: reads each entity's value and sets it to that same
+    /// value. Uses the values in the dialog, and the typed token or else the saved one.
+    /// </summary>
+    [RelayCommand]
+    private async Task TestHomeAssistantAsync()
+    {
+        TestPassed = false;
+        var settings = Build();
+        if (settings.HomeAssistantUrl.Length == 0)
+        {
+            TestResult = "Enter the Home Assistant URL to test.";
+            return;
+        }
+
+        if (settings.Validate() is { } invalid)
+        {
+            TestResult = invalid;
+            return;
+        }
+
+        var token = NewToken.Trim();
+        if (token.Length == 0 && ReadUserToken() is { } saved)
+        {
+            token = saved;
+        }
+
+        if (token.Length == 0)
+        {
+            TestResult = "Enter an access token to test.";
+            return;
+        }
+
+        TestResult = "Testing...";
+        try
+        {
+            var download = await _homeAssistant.TestEntityAsync(settings.HomeAssistantUrl, token, settings.DownloadEntityId, CancellationToken.None).ConfigureAwait(true);
+            var upload = await _homeAssistant.TestEntityAsync(settings.HomeAssistantUrl, token, settings.UploadEntityId, CancellationToken.None).ConfigureAwait(true);
+            TestPassed = true;
+            TestResult = string.Create(
+                CultureInfo.CurrentCulture,
+                $"Passed: {settings.DownloadEntityId} is {download} and {settings.UploadEntityId} is {upload}. Both were set to the value they already had.");
+            LogTestPassed(settings.HomeAssistantUrl);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or TaskCanceledException)
+        {
+            TestResult = $"Failed: {ex.Message}";
+            LogTestFailed(ex, settings.HomeAssistantUrl);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Home Assistant test passed for {Url}")]
+    private partial void LogTestPassed(string url);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Home Assistant test failed for {Url}")]
+    private partial void LogTestFailed(Exception exception, string url);
 
     [RelayCommand]
     private void Browse()

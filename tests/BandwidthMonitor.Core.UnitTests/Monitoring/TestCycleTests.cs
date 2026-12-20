@@ -17,7 +17,7 @@ public sealed class TestCycleTests
     private readonly ISpeedTestRunner _runner = Substitute.For<ISpeedTestRunner>();
     private readonly IHomeAssistantClient _homeAssistant = Substitute.For<IHomeAssistantClient>();
     private readonly InMemoryTokenStore _tokens = new("token");
-    private readonly MonitorSettings _configured = new() { HomeAssistantUrl = "http://ha.local:8123" };
+    private readonly MonitorSettings _configured = new() { HomeAssistantUrl = "http://ha.local:8123", DownloadEntityId = "input_number.download", UploadEntityId = "input_number.upload" };
 
     public TestCycleTests()
     {

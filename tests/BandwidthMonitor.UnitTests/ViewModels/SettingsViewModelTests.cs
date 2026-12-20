@@ -1,11 +1,15 @@
+using System.Globalization;
 using System.IO;
+using System.Net.Http;
 using BandwidthMonitor.Core.Control;
+using BandwidthMonitor.Core.HomeAssistant;
 using BandwidthMonitor.Core.Monitoring;
 using BandwidthMonitor.Core.Native;
 using BandwidthMonitor.Core.Settings;
 using BandwidthMonitor.Hosting;
 using BandwidthMonitor.UnitTests.TestDoubles;
 using BandwidthMonitor.ViewModels;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace BandwidthMonitor.UnitTests.ViewModels;
 
@@ -16,6 +20,7 @@ public sealed class SettingsViewModelTests
     private readonly ISettingsStore _store = Substitute.For<ISettingsStore>();
     private readonly InMemoryTokenStore _tokens = new();
     private readonly IDialogService _dialogs = Substitute.For<IDialogService>();
+    private readonly IHomeAssistantClient _homeAssistant = Substitute.For<IHomeAssistantClient>();
     private readonly MonitorSettings _serviceSettings = new()
     {
         IntervalMinutes = 15,
@@ -44,6 +49,13 @@ public sealed class SettingsViewModelTests
         PipeResponse.Fail("pipe gone"),
         new PipeResponse { Ok = true, Status = new MonitorStatus() },
         new PipeResponse { Ok = true, Settings = new MonitorSettings() },
+    };
+
+    public static TheoryData<Exception> TestFailures => new()
+    {
+        new HttpRequestException("input_number.down: HTTP 404 Not Found"),
+        new InvalidDataException("input_number.down: its state is \"unavailable\", not a number."),
+        new TaskCanceledException("timed out"),
     };
 
     [Fact]
@@ -417,7 +429,7 @@ public sealed class SettingsViewModelTests
     public async Task GivenNoCloseListener_WhenSavingOrCancelling_ThenNothingBreaks()
     {
         // Arrange
-        var settings = new SettingsViewModel(_service, _client, _store, _tokens, _dialogs);
+        var settings = new SettingsViewModel(_service, _client, _store, _tokens, _dialogs, _homeAssistant, NullLogger<SettingsViewModel>.Instance);
         await settings.LoadAsync();
 
         // Act
@@ -431,12 +443,126 @@ public sealed class SettingsViewModelTests
         Assert.Null(exception);
     }
 
+    [Fact]
+    public async Task GivenASavedToken_WhenTestingHomeAssistant_ThenBothEntitiesAreTestedAndThePassIsShown()
+    {
+        // Arrange
+        _tokens.Token = "saved";
+        _homeAssistant.TestEntityAsync("http://ha.local:8123", "saved", "input_number.down", Arg.Any<CancellationToken>()).Returns(500.5);
+        _homeAssistant.TestEntityAsync("http://ha.local:8123", "saved", "input_number.up", Arg.Any<CancellationToken>()).Returns(20.25);
+        var settings = await LoadedAsync();
+
+        // Act
+        await settings.TestHomeAssistantCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.True(settings.TestPassed);
+        Assert.Equal(
+            string.Create(CultureInfo.CurrentCulture, $"Passed: input_number.down is {500.5} and input_number.up is {20.25}. Both were set to the value they already had."),
+            settings.TestResult);
+    }
+
+    [Fact]
+    public async Task GivenATypedToken_WhenTestingHomeAssistant_ThenTheTypedTokenAndTheDialogsValuesAreUsed()
+    {
+        // Arrange
+        _tokens.Token = "saved";
+        var settings = await LoadedAsync();
+        settings.NewToken = " typed ";
+        settings.HomeAssistantUrl = " http://other.local:8123/ ";
+        settings.DownloadEntityId = "input_number.new_down";
+
+        // Act
+        await settings.TestHomeAssistantCommand.ExecuteAsync(null);
+
+        // Assert
+        await _homeAssistant.Received(1).TestEntityAsync("http://other.local:8123", "typed", "input_number.new_down", Arg.Any<CancellationToken>());
+        await _homeAssistant.Received(1).TestEntityAsync("http://other.local:8123", "typed", "input_number.up", Arg.Any<CancellationToken>());
+        Assert.True(settings.TestPassed);
+    }
+
+    [Fact]
+    public async Task GivenNoUrl_WhenTestingHomeAssistant_ThenItAsksForTheUrl()
+    {
+        // Arrange
+        _tokens.Token = "saved";
+        var settings = await LoadedAsync();
+        settings.HomeAssistantUrl = " ";
+
+        // Act
+        await settings.TestHomeAssistantCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal("Enter the Home Assistant URL to test.", settings.TestResult);
+        Assert.False(settings.TestPassed);
+        await _homeAssistant.DidNotReceiveWithAnyArgs().TestEntityAsync(default!, default!, default!, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task GivenAMissingEntity_WhenTestingHomeAssistant_ThenTheProblemIsShown()
+    {
+        // Arrange
+        _tokens.Token = "saved";
+        var settings = await LoadedAsync();
+        settings.UploadEntityId = string.Empty;
+
+        // Act
+        await settings.TestHomeAssistantCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal("The download and upload entities are required when Home Assistant is set.", settings.TestResult);
+        await _homeAssistant.DidNotReceiveWithAnyArgs().TestEntityAsync(default!, default!, default!, TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task GivenNoToken_WhenTestingHomeAssistant_ThenItAsksForAToken()
+    {
+        // Arrange
+        var settings = await LoadedAsync();
+
+        // Act
+        await settings.TestHomeAssistantCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal("Enter an access token to test.", settings.TestResult);
+        await _homeAssistant.DidNotReceiveWithAnyArgs().TestEntityAsync(default!, default!, default!, TestContext.Current.CancellationToken);
+    }
+
+    [Theory]
+    [MemberData(nameof(TestFailures))]
+    public async Task GivenHomeAssistantFails_WhenTestingHomeAssistant_ThenTheFailureIsShown(Exception failure)
+    {
+        // Arrange
+        _tokens.Token = "saved";
+        _homeAssistant.TestEntityAsync(default!, default!, default!, TestContext.Current.CancellationToken).ReturnsForAnyArgs(Task.FromException<double>(failure));
+        var settings = await LoadedAsync();
+
+        // Act
+        await settings.TestHomeAssistantCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal($"Failed: {failure.Message}", settings.TestResult);
+        Assert.False(settings.TestPassed);
+    }
+
+    [Fact]
+    public async Task GivenAnUnexpectedError_WhenTestingHomeAssistant_ThenItIsNotHidden()
+    {
+        // Arrange
+        _tokens.Token = "saved";
+        _homeAssistant.TestEntityAsync(default!, default!, default!, TestContext.Current.CancellationToken).ReturnsForAnyArgs(Task.FromException<double>(new InvalidOperationException("bug")));
+        var settings = await LoadedAsync();
+
+        // Act & Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(() => settings.TestHomeAssistantCommand.ExecuteAsync(null));
+    }
+
     private PipeResponse Reply(bool canEdit) =>
         new() { Ok = true, Settings = _serviceSettings, Status = new MonitorStatus { CanEditSettings = canEdit } };
 
     private SettingsViewModel CreateViewModel(ITokenStore? tokens = null)
     {
-        var settings = new SettingsViewModel(_service, _client, _store, tokens ?? _tokens, _dialogs);
+        var settings = new SettingsViewModel(_service, _client, _store, tokens ?? _tokens, _dialogs, _homeAssistant, NullLogger<SettingsViewModel>.Instance);
         settings.CloseRequested += (_, _) => _closed++;
         return settings;
     }

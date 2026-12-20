@@ -7,6 +7,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
         Title="Bandwidth Monitor Settings"
+        Icon="/Assets/BandwidthMonitor.ico"
         Width="520"
         SizeToContent="Height"
         ResizeMode="NoResize"
@@ -95,6 +96,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
 
           <Label Grid.Row="0" Content="_URL:" Target="{Binding ElementName=UrlBox}" />
@@ -116,6 +118,25 @@
           <TextBox x:Name="UploadBox" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0" VerticalAlignment="Center"
                    IsEnabled="{Binding CanEditSettings}"
                    Text="{Binding UploadEntityId, UpdateSourceTrigger=PropertyChanged}" />
+
+          <TextBlock Grid.Row="5" Grid.Column="1" Margin="0,8,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding TestResult}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="Firebrick" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding TestPassed}" Value="True">
+                    <Setter Property="Foreground" Value="ForestGreen" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding TestHomeAssistantCommand.IsRunning}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <Button Grid.Row="5" Grid.Column="2" Margin="6,8,0,0" Padding="8,1" VerticalAlignment="Top" Content="T_est"
+                  ToolTip="Reads each entity's value from Home Assistant and sets it to the same value"
+                  Command="{Binding TestHomeAssistantCommand}" />
         </Grid>
       </GroupBox>
     </StackPanel>

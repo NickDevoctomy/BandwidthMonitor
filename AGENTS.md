@@ -53,6 +53,9 @@ Layout:
 - `src/BandwidthMonitor.Service`: the service's composition root (`Program.cs`).
 - `src/BandwidthMonitor` (WPF): the tray app's composition root (`App.xaml.cs`), view models, the Settings window and
   the tray icon.
+  - `Assets/BandwidthMonitor.svg` is the app icon's source. `scripts/build-icon.ps1` (ImageMagick 7) builds
+    `BandwidthMonitor.ico` from it, the only way to make the `.ico`; commit both. The exe, the Settings window and the
+    MSI all use that one `.ico`.
 - `tests/BandwidthMonitor.Core.UnitTests` and `tests/BandwidthMonitor.UnitTests`: unit tests. `tests/Shared/` holds
   test doubles compiled into both.
 - `installer/`: the WiX MSI (not in the solution). `scripts/build-installer.ps1` publishes both exes and builds it.

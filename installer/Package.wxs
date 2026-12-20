@@ -16,7 +16,7 @@
     <MediaTemplate EmbedCab="yes" />
 
     <!-- The shortcuts need the icon's ID to have the same extension as the file they start. -->
-    <Icon Id="BandwidthMonitorIcon.exe" SourceFile="$(RepoDir)installer\BandwidthMonitor.ico" />
+    <Icon Id="BandwidthMonitorIcon.exe" SourceFile="$(RepoDir)src\BandwidthMonitor\Assets\BandwidthMonitor.ico" />
     <Property Id="ARPPRODUCTICON" Value="BandwidthMonitorIcon.exe" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
