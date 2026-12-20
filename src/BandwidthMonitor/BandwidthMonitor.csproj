@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>BandwidthMonitor</RootNamespace>
+    <AssemblyName>BandwidthMonitor</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Description>The Bandwidth Monitor tray app: shows the latest result and controls the service.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="H.NotifyIcon.Wpf" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BandwidthMonitor.Core\BandwidthMonitor.Core.csproj" />
+    <ProjectReference Include="..\BandwidthMonitor.Interop\BandwidthMonitor.Interop.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BandwidthMonitor.UnitTests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Deterministic>true</Deterministic>
+    <Authors>Bandwidth Monitor contributors</Authors>
+    <Product>Bandwidth Monitor</Product>
+    <!-- Every assembly and the MSI get VersionPrefix.<revision>, with the revision a "*" wildcard gives, worked out once
+         per build (Directory.Build.targets). -->
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <BuildRevisionFile>$(MSBuildThisFileDirectory)artifacts\build-revision.txt</BuildRevisionFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" Link="stylecop.json" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,25 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!-- Not in BandwidthMonitor.slnx: it packages the published exes, so build it with scripts/build-installer.ps1. -->
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- The same number the exes were built with (Directory.Build.targets). Package.wxs takes the MSI's version from
+         the tray exe itself; this is for the file name. -->
+    <BuildRevision Condition="'$(BuildRevision)' == '' and Exists('$(BuildRevisionFile)')">$([System.IO.File]::ReadAllText('$(BuildRevisionFile)').Trim())</BuildRevision>
+    <BuildRevision Condition="'$(BuildRevision)' == ''">0</BuildRevision>
+    <Version>$(VersionPrefix).$(BuildRevision)</Version>
+    <!-- ICE61 always fires with MajorUpgrade AllowSameVersionUpgrades, which Package.wxs needs: builds differ only in
+         the revision, and Windows Installer ignores the revision when comparing versions. -->
+    <SuppressIces>ICE61</SuppressIces>
+    <OutputName>BandwidthMonitor-$(Version)-x64</OutputName>
+    <OutputPath>$(MSBuildThisFileDirectory)..\artifacts\installer\</OutputPath>
+    <DebugType>none</DebugType>
+    <DefineConstants>RepoDir=$(MSBuildThisFileDirectory)..\</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" />
+    <PackageReference Include="WixToolset.Util.wixext" />
+  </ItemGroup>
+
+</Project>

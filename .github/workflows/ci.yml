@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build BandwidthMonitor.slnx -c Release
+
+      - name: Test (fails below 100 % coverage)
+        run: dotnet test BandwidthMonitor.slnx -c Release --no-build
+
+      - name: Publish and build the installer
+        run: ./scripts/build-installer.ps1 -Revision ${{ github.run_number }}
+        shell: pwsh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BandwidthMonitor-installer
+          path: artifacts/installer/*.msi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: artifacts/coverage/
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-logs
+          path: artifacts/logs/

@@ -1,0 +1,123 @@
+<Window x:Class="BandwidthMonitor.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:BandwidthMonitor.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
+        Title="Bandwidth Monitor Settings"
+        Width="520"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="Margin" Value="0,2,0,0" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+    </Style>
+  </Window.Resources>
+
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button Content="OK" IsDefault="True" MinWidth="80" Margin="0,0,8,0" Command="{Binding SaveCommand}" />
+      <Button Content="Cancel" IsCancel="True" MinWidth="80" Command="{Binding CancelCommand}" />
+    </StackPanel>
+
+    <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="Firebrick" Text="{Binding ErrorMessage}" />
+
+    <StackPanel>
+      <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding InfoMessage}">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock">
+            <Style.Triggers>
+              <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </Trigger>
+              <Trigger Property="Text" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </Trigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+
+      <GroupBox Header="Speed test" Padding="8" IsEnabled="{Binding CanEditSettings}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <Label Grid.Row="0" Content="_Test every (minutes):" Target="{Binding ElementName=IntervalBox}" />
+          <TextBox x:Name="IntervalBox" Grid.Row="0" Grid.Column="1" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"
+                   Text="{Binding IntervalMinutes, UpdateSourceTrigger=PropertyChanged}" />
+
+          <CheckBox Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" Content="Run a test when the service _starts" IsChecked="{Binding RunOnStart}" />
+
+          <Label Grid.Row="2" Margin="0,6,0,0" Content="Speedtest _program:" Target="{Binding ElementName=PathBox}" />
+          <TextBox x:Name="PathBox" Grid.Row="2" Grid.Column="1" Margin="0,6,0,0" VerticalAlignment="Center"
+                   Text="{Binding SpeedtestPath, UpdateSourceTrigger=PropertyChanged}" />
+          <Button Grid.Row="2" Grid.Column="2" Margin="6,6,0,0" Padding="8,1" Content="_Browse..." Command="{Binding BrowseCommand}" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Hint}"
+                     Text="The service runs as LocalSystem and does not see your user PATH: give the full path to speedtest.exe." />
+
+          <CheckBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0"
+                    Content="_Accept Ookla's licence and GDPR terms for the service"
+                    IsChecked="{Binding AcceptSpeedtestLicense}" />
+
+          <Label Grid.Row="5" Margin="0,6,0,0" Content="T_imeout (seconds):" Target="{Binding ElementName=TimeoutBox}" />
+          <TextBox x:Name="TimeoutBox" Grid.Row="5" Grid.Column="1" Margin="0,6,0,0" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"
+                   Text="{Binding SpeedtestTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}" />
+        </Grid>
+      </GroupBox>
+
+      <GroupBox Header="Home Assistant" Margin="0,12,0,0" Padding="8">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <Label Grid.Row="0" Content="_URL:" Target="{Binding ElementName=UrlBox}" />
+          <TextBox x:Name="UrlBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center"
+                   IsEnabled="{Binding CanEditSettings}"
+                   Text="{Binding HomeAssistantUrl, UpdateSourceTrigger=PropertyChanged}" />
+
+          <Label Grid.Row="1" Margin="0,6,0,0" Content="Access t_oken:" Target="{Binding ElementName=TokenBox}" />
+          <PasswordBox x:Name="TokenBox" Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" VerticalAlignment="Center" PasswordChanged="OnTokenChanged" />
+          <Button Grid.Row="1" Grid.Column="2" Margin="6,6,0,0" Padding="8,1" Content="_Clear" Command="{Binding ClearTokenCommand}" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Hint}" Text="{Binding TokenStatusText}" />
+
+          <Label Grid.Row="3" Margin="0,6,0,0" Content="_Download entity:" Target="{Binding ElementName=DownloadBox}" />
+          <TextBox x:Name="DownloadBox" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0" VerticalAlignment="Center"
+                   IsEnabled="{Binding CanEditSettings}"
+                   Text="{Binding DownloadEntityId, UpdateSourceTrigger=PropertyChanged}" />
+
+          <Label Grid.Row="4" Margin="0,6,0,0" Content="U_pload entity:" Target="{Binding ElementName=UploadBox}" />
+          <TextBox x:Name="UploadBox" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0" VerticalAlignment="Center"
+                   IsEnabled="{Binding CanEditSettings}"
+                   Text="{Binding UploadEntityId, UpdateSourceTrigger=PropertyChanged}" />
+        </Grid>
+      </GroupBox>
+    </StackPanel>
+  </DockPanel>
+</Window>

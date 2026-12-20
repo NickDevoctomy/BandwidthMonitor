@@ -1,0 +1,35 @@
+<Project>
+
+  <!--
+    Build numbering. Every build of any project gives every assembly the same version: VersionPrefix.<revision>.
+    - The revision is what a "1.0.0.*" wildcard gives: seconds since local midnight, divided by two. A real wildcard
+      is worked out by the compiler for each project separately, so the assemblies of one build would differ.
+    - BandwidthMonitor.Core works it out and writes it to artifacts\build-revision.txt. Every other project references
+      Core, so Core builds first, once per build, and the others read the number it wrote.
+    - Passing -p:BuildRevision=<n> uses that number instead (scripts/build-installer.ps1, CI).
+    - IDE design-time builds keep the last number.
+  -->
+  <Target Name="StampBuildRevision"
+          BeforeTargets="GetAssemblyVersion"
+          Condition="'$(MSBuildProjectName)' == 'BandwidthMonitor.Core' and '$(BuildRevision)' == '' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_NewBuildRevision>$([System.Math]::Floor($([MSBuild]::Divide($([System.DateTime]::Now.TimeOfDay.TotalSeconds), 2))))</_NewBuildRevision>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BuildRevisionFile)" Lines="$(_NewBuildRevision)" Overwrite="true" />
+  </Target>
+
+  <Target Name="ApplyBuildRevision" BeforeTargets="GetAssemblyVersion" DependsOnTargets="StampBuildRevision">
+    <ReadLinesFromFile File="$(BuildRevisionFile)" Condition="'$(BuildRevision)' == '' and Exists('$(BuildRevisionFile)')">
+      <Output TaskParameter="Lines" PropertyName="_CurrentBuildRevision" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_CurrentBuildRevision Condition="'$(BuildRevision)' != ''">$(BuildRevision)</_CurrentBuildRevision>
+      <_CurrentBuildRevision Condition="'$(_CurrentBuildRevision)' == ''">0</_CurrentBuildRevision>
+      <Version>$(VersionPrefix).$(_CurrentBuildRevision)</Version>
+      <AssemblyVersion>$(Version)</AssemblyVersion>
+      <FileVersion>$(Version)</FileVersion>
+      <InformationalVersion>$(Version)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
+
+</Project>

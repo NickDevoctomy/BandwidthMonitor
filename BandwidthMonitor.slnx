@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BandwidthMonitor.Core/BandwidthMonitor.Core.csproj" />
+    <Project Path="src/BandwidthMonitor.Interop/BandwidthMonitor.Interop.csproj" />
+    <Project Path="src/BandwidthMonitor.Service/BandwidthMonitor.Service.csproj" />
+    <Project Path="src/BandwidthMonitor/BandwidthMonitor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BandwidthMonitor.Core.UnitTests/BandwidthMonitor.Core.UnitTests.csproj" />
+    <Project Path="tests/BandwidthMonitor.UnitTests/BandwidthMonitor.UnitTests.csproj" />
+  </Folder>
+</Solution>

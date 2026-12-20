@@ -1,0 +1,23 @@
+## Build output
+bin/
+obj/
+publish/
+artifacts/
+
+## Test and coverage output
+TestResults/
+coverage/
+*.coverage
+coverage.*.xml
+coverage.*.json
+coverage.json
+coverage.cobertura.xml
+
+## IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.ncrunch*
+_NCrunch_*

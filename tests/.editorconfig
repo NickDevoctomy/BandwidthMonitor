@@ -1,0 +1,11 @@
+[*.cs]
+# Test conventions
+dotnet_diagnostic.CA1707.severity = none   # Underscores in test names (Method_Condition_Result)
+dotnet_diagnostic.CA1515.severity = none   # Test classes must be public for xUnit
+dotnet_diagnostic.CA2007.severity = none   # ConfigureAwait in tests
+dotnet_diagnostic.CA1861.severity = none   # Constant arrays as arguments
+dotnet_diagnostic.SA0001.severity = none   # XML docs not generated for tests
+dotnet_diagnostic.SA1600.severity = none   # Elements should be documented
+dotnet_diagnostic.SA1601.severity = none   # Partial elements should be documented
+dotnet_diagnostic.SA1602.severity = none   # Enumeration items should be documented
+dotnet_diagnostic.CS1591.severity = none   # Missing XML comment

@@ -1,0 +1,76 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <!-- Per-machine: installing a Windows service needs elevation. -->
+  <Package Name="Bandwidth Monitor"
+           Manufacturer="Bandwidth Monitor contributors"
+           Version="!(bind.FileVersion.TrayExe)"
+           UpgradeCode="0D3A280F-D096-4ADA-B362-E53266CE88A8"
+           Scope="perMachine">
+
+    <!-- Builds differ only in the fourth part of the version, which Windows Installer ignores when comparing: without
+         AllowSameVersionUpgrades a new build would install alongside the old one instead of replacing it. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Bandwidth Monitor is already installed." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- The shortcuts need the icon's ID to have the same extension as the file they start. -->
+    <Icon Id="BandwidthMonitorIcon.exe" SourceFile="$(RepoDir)installer\BandwidthMonitor.ico" />
+    <Property Id="ARPPRODUCTICON" Value="BandwidthMonitorIcon.exe" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Bandwidth Monitor" />
+    </StandardDirectory>
+
+    <!-- The tray app closes before files are replaced or removed. -->
+    <util:CloseApplication Id="CloseTray" Target="BandwidthMonitor.exe" CloseMessage="yes" TerminateProcess="0" RebootPrompt="no" />
+
+    <Feature Id="Main" Title="Bandwidth Monitor">
+
+      <!-- The service. Interactive users may query, start and stop it (so the tray app can, without elevation);
+           only SYSTEM and Administrators may change or delete it. -->
+      <Component Id="ServiceExe" Directory="INSTALLFOLDER" Guid="505884E9-D6B5-48F9-81D7-B645BF362E5E">
+        <File Id="ServiceExe" Source="$(RepoDir)publish\win-x64\BandwidthMonitor.Service.exe" KeyPath="yes" />
+        <ServiceInstall Id="BandwidthMonitorService"
+                        Name="BandwidthMonitor"
+                        DisplayName="Bandwidth Monitor"
+                        Description="Runs an Ookla speed test on a schedule and reports the results to Home Assistant."
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal"
+                        Account="LocalSystem">
+          <util:ServiceConfig FirstFailureActionType="restart"
+                              SecondFailureActionType="restart"
+                              ThirdFailureActionType="restart"
+                              RestartServiceDelayInSeconds="60"
+                              ResetPeriodInDays="1" />
+          <PermissionEx Sddl="D:(A;;CCLCSWRPWPDTLOCRRC;;;SY)(A;;CCDCLCSWRPWPDTLOCRSDRCWDWO;;;BA)(A;;CCLCSWRPWPDTLOCRRC;;;IU)(A;;CCLCSWLOCRRC;;;SU)" />
+        </ServiceInstall>
+        <ServiceControl Id="BandwidthMonitorService" Name="BandwidthMonitor" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+      </Component>
+
+      <!-- The tray app, started at sign-in for every user, and in the Start menu. -->
+      <Component Id="TrayExe" Directory="INSTALLFOLDER" Guid="D354CBCD-AC0B-4CB9-8178-0E8822F8B319">
+        <File Id="TrayExe" Source="$(RepoDir)publish\win-x64\BandwidthMonitor.exe" KeyPath="yes">
+          <Shortcut Id="TrayStartup" Name="Bandwidth Monitor" Directory="StartupFolder" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="BandwidthMonitorIcon.exe" />
+          <Shortcut Id="TrayStartMenu" Name="Bandwidth Monitor" Directory="ProgramMenuFolder" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="BandwidthMonitorIcon.exe" />
+        </File>
+      </Component>
+    </Feature>
+
+    <!-- The standard pages, without the licence page: no licence has been chosen. -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="10" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="10" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchTray" Order="1" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="The Bandwidth Monitor service is running. Set the speedtest program's full path and your Home Assistant token in the tray icon's Settings." />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Start the tray app now" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+
+    <Property Id="WixShellExecTarget" Value="[#TrayExe]" />
+    <CustomAction Id="LaunchTray" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Impersonate="yes" Return="ignore" />
+  </Package>
+</Wix>
