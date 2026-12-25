@@ -13,10 +13,12 @@ Assistant, with a tray app that shows the latest result, starts and stops the se
     is getting the results.
   - **Run Test Now**, **Start Service**, **Stop Service**, **Settings...**, **Open Log**, **Exit** (closes the tray app
     only; the service keeps running).
+  - Double-click opens **Settings**.
   - Tooltip shows the last test time, or "Running speed test..." during a test.
   - The icon turns to a warning while the service is not running or the last test failed; a failed test pops up a
     short notification. The menu and the notification only say that something failed: the error itself is in the
     service log (**Open Log**).
+- Settings has two tabs, **Speed test** and **Home Assistant**. The tray app follows the Windows light or dark mode.
 - The Home Assistant token is kept in Windows Credential Manager, never in a file.
 - **Test** in Settings checks the Home Assistant URL, token and both entities: it reads each entity's value and sets
   it to that same value, so nothing changes. It uses the values in the dialog (saved or not), and the typed token or
@@ -34,9 +36,9 @@ Assistant, with a tray app that shows the latest result, starts and stops the se
 1. Build the installer (below), or take `artifacts/installer/BandwidthMonitor-<version>-x64.msi`.
 2. Run the MSI. It asks for elevation, installs to `C:\Program Files\Bandwidth Monitor`, installs and starts the
    service, and adds the tray app to the all-users Startup folder and the Start menu.
-3. In the tray icon's **Settings...**:
-   - Set **Speedtest program** to the full path of `speedtest.exe` (see "Service account" below).
-   - Enter the Home Assistant **URL**, **Access token** and the two entities.
+3. In the tray icon's **Settings...** (or double-click the icon):
+   - On the **Speed test** tab, set **Speedtest program** to the full path of `speedtest.exe` (see "Service account" below).
+   - On the **Home Assistant** tab, enter the **URL**, **Access token** and the two entities.
    - Click **Test** to check them before saving (see below).
 4. Coming from the PowerShell script: delete `BandwidthMonitor.lnk` from your Startup folder
    (`shell:startup`), or the script will run alongside the service.
@@ -65,7 +67,7 @@ Speeds are megabits per second (10^6 bits), as speedtest.net reports them, to tw
 
 ### Home Assistant token
 
-- Enter it in **Settings > Access token** and click **OK**. It is saved in your Credential Manager straight away,
+- Enter it in **Settings > Home Assistant > Access token** and click **OK**. It is saved in your Credential Manager straight away,
   so it can be set before the service is started.
 - The tray app passes it to the service over the local control pipe; the service keeps its own copy in
   LocalSystem's Credential Manager, so it works after a reboot before anyone signs in.
@@ -127,8 +129,8 @@ Each step's full output is in `artifacts/logs`.
 
 ### Version numbers
 
-- Every assembly, both exes and the MSI share one version: `VersionPrefix.<revision>`, e.g. `1.0.0.18604`.
-- The revision is what a `1.0.0.*` wildcard gives: seconds since local midnight divided by two. It is worked out
+- Every assembly, both exes and the MSI share one version: `VersionPrefix.<revision>`, e.g. `1.1.0.18604`.
+- The revision is what a `1.1.0.*` wildcard gives: seconds since local midnight divided by two. It is worked out
   once per build (`dotnet build`, `dotnet test` without `--no-build`, `dotnet publish`) and stamped on every
   assembly, so they all match. IDE design-time builds keep the last number.
 - `build-installer.ps1` gives the same number to both exes and the MSI. `-Revision <n>` uses a given number instead

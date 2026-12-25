@@ -2,7 +2,7 @@
 
   <!--
     Build numbering. Every build of any project gives every assembly the same version: VersionPrefix.<revision>.
-    - The revision is what a "1.0.0.*" wildcard gives: seconds since local midnight, divided by two. A real wildcard
+    - The revision is what a "1.1.0.*" wildcard gives: seconds since local midnight, divided by two. A real wildcard
       is worked out by the compiler for each project separately, so the assemblies of one build would differ.
     - BandwidthMonitor.Core works it out and writes it to artifacts\build-revision.txt. Every other project references
       Core, so Core builds first, once per build, and the others read the number it wrote.

@@ -8,137 +8,144 @@
         d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
         Title="Bandwidth Monitor Settings"
         Icon="/Assets/BandwidthMonitor.ico"
-        Width="520"
+        Width="560"
         SizeToContent="Height"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen">
   <Window.Resources>
+    <Style x:Key="FieldLabel" TargetType="Label">
+      <Setter Property="Margin" Value="0,14,0,4" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
     <Style x:Key="Hint" TargetType="TextBlock">
-      <Setter Property="Margin" Value="0,2,0,0" />
+      <Setter Property="Margin" Value="0,4,0,0" />
+      <Setter Property="FontSize" Value="12" />
       <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
     </Style>
   </Window.Resources>
 
-  <DockPanel Margin="12">
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-      <Button Content="OK" IsDefault="True" MinWidth="80" Margin="0,0,8,0" Command="{Binding SaveCommand}" />
-      <Button Content="Cancel" IsCancel="True" MinWidth="80" Command="{Binding CancelCommand}" />
+  <StackPanel Margin="20,12,20,20">
+
+    <!-- Why some settings are read-only. -->
+    <Border Margin="0,0,0,12" Padding="12,10" CornerRadius="4" BorderThickness="1"
+            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+      <Border.Style>
+        <Style TargetType="Border">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding InfoMessage}" Value="{x:Null}">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+      <TextBlock TextWrapping="Wrap" Text="{Binding InfoMessage}" />
+    </Border>
+
+    <!-- A fixed height, so the window stays the same size when the tab changes. -->
+    <TabControl Height="410">
+
+      <TabItem Header="Speed test">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="16,4,16,16" IsEnabled="{Binding CanEditSettings}">
+            <Label Style="{StaticResource FieldLabel}" Content="_Test every (minutes)" Target="{Binding ElementName=IntervalBox}" />
+            <TextBox x:Name="IntervalBox" Width="120" HorizontalAlignment="Left"
+                     Text="{Binding IntervalMinutes, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Label Style="{StaticResource FieldLabel}" Content="T_imeout (seconds)" Target="{Binding ElementName=TimeoutBox}" />
+            <TextBox x:Name="TimeoutBox" Width="120" HorizontalAlignment="Left"
+                     Text="{Binding SpeedtestTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Label Style="{StaticResource FieldLabel}" Content="Speedtest _program" Target="{Binding ElementName=PathBox}" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Stretch" Content="_Browse..." Command="{Binding BrowseCommand}" />
+              <TextBox x:Name="PathBox" Text="{Binding SpeedtestPath, UpdateSourceTrigger=PropertyChanged}" />
+            </DockPanel>
+            <TextBlock Style="{StaticResource Hint}"
+                       Text="The service runs as LocalSystem and does not see your user PATH: give the full path to speedtest.exe." />
+
+            <CheckBox Margin="0,14,0,0" Content="Run a test when the service _starts" IsChecked="{Binding RunOnStart}" />
+            <CheckBox Margin="0,4,0,0" Content="_Accept Ookla's licence and GDPR terms for the service"
+                      IsChecked="{Binding AcceptSpeedtestLicense}" />
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Home Assistant">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="16,4,16,16">
+            <Label Style="{StaticResource FieldLabel}" Content="_URL" Target="{Binding ElementName=UrlBox}" />
+            <TextBox x:Name="UrlBox" IsEnabled="{Binding CanEditSettings}"
+                     Text="{Binding HomeAssistantUrl, UpdateSourceTrigger=PropertyChanged}" />
+
+            <Label Style="{StaticResource FieldLabel}" Content="Access t_oken" Target="{Binding ElementName=TokenBox}" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Stretch" Content="_Clear" Command="{Binding ClearTokenCommand}" />
+              <PasswordBox x:Name="TokenBox" PasswordChanged="OnTokenChanged" />
+            </DockPanel>
+            <TextBlock Style="{StaticResource Hint}" Text="{Binding TokenStatusText}" />
+
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <StackPanel>
+                <Label Style="{StaticResource FieldLabel}" Content="_Download entity" Target="{Binding ElementName=DownloadBox}" />
+                <TextBox x:Name="DownloadBox" IsEnabled="{Binding CanEditSettings}"
+                         Text="{Binding DownloadEntityId, UpdateSourceTrigger=PropertyChanged}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <Label Style="{StaticResource FieldLabel}" Content="U_pload entity" Target="{Binding ElementName=UploadBox}" />
+                <TextBox x:Name="UploadBox" IsEnabled="{Binding CanEditSettings}"
+                         Text="{Binding UploadEntityId, UpdateSourceTrigger=PropertyChanged}" />
+              </StackPanel>
+            </Grid>
+
+            <DockPanel Margin="0,20,0,0">
+              <Button DockPanel.Dock="Left" MinWidth="80" Margin="0,0,12,0" VerticalAlignment="Top" Content="T_est"
+                      ToolTip="Reads each entity's value from Home Assistant and sets it to the same value"
+                      Command="{Binding TestHomeAssistantCommand}" />
+              <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding TestResult}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding TestPassed}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                      </DataTrigger>
+                      <DataTrigger Binding="{Binding TestHomeAssistantCommand.IsRunning}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </DockPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+
+    <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding ErrorMessage}">
+      <TextBlock.Style>
+        <Style TargetType="TextBlock">
+          <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding ErrorMessage}" Value="{x:Null}">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </TextBlock.Style>
+    </TextBlock>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Content="OK" IsDefault="True" MinWidth="96" Margin="0,0,8,0" Style="{DynamicResource AccentButtonStyle}" Command="{Binding SaveCommand}" />
+      <Button Content="Cancel" IsCancel="True" MinWidth="96" Command="{Binding CancelCommand}" />
     </StackPanel>
-
-    <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="Firebrick" Text="{Binding ErrorMessage}" />
-
-    <StackPanel>
-      <TextBlock Margin="0,0,0,8" TextWrapping="Wrap" Text="{Binding InfoMessage}">
-        <TextBlock.Style>
-          <Style TargetType="TextBlock">
-            <Style.Triggers>
-              <Trigger Property="Text" Value="">
-                <Setter Property="Visibility" Value="Collapsed" />
-              </Trigger>
-              <Trigger Property="Text" Value="{x:Null}">
-                <Setter Property="Visibility" Value="Collapsed" />
-              </Trigger>
-            </Style.Triggers>
-          </Style>
-        </TextBlock.Style>
-      </TextBlock>
-
-      <GroupBox Header="Speed test" Padding="8" IsEnabled="{Binding CanEditSettings}">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-          </Grid.RowDefinitions>
-
-          <Label Grid.Row="0" Content="_Test every (minutes):" Target="{Binding ElementName=IntervalBox}" />
-          <TextBox x:Name="IntervalBox" Grid.Row="0" Grid.Column="1" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"
-                   Text="{Binding IntervalMinutes, UpdateSourceTrigger=PropertyChanged}" />
-
-          <CheckBox Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" Content="Run a test when the service _starts" IsChecked="{Binding RunOnStart}" />
-
-          <Label Grid.Row="2" Margin="0,6,0,0" Content="Speedtest _program:" Target="{Binding ElementName=PathBox}" />
-          <TextBox x:Name="PathBox" Grid.Row="2" Grid.Column="1" Margin="0,6,0,0" VerticalAlignment="Center"
-                   Text="{Binding SpeedtestPath, UpdateSourceTrigger=PropertyChanged}" />
-          <Button Grid.Row="2" Grid.Column="2" Margin="6,6,0,0" Padding="8,1" Content="_Browse..." Command="{Binding BrowseCommand}" />
-          <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Hint}"
-                     Text="The service runs as LocalSystem and does not see your user PATH: give the full path to speedtest.exe." />
-
-          <CheckBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0"
-                    Content="_Accept Ookla's licence and GDPR terms for the service"
-                    IsChecked="{Binding AcceptSpeedtestLicense}" />
-
-          <Label Grid.Row="5" Margin="0,6,0,0" Content="T_imeout (seconds):" Target="{Binding ElementName=TimeoutBox}" />
-          <TextBox x:Name="TimeoutBox" Grid.Row="5" Grid.Column="1" Margin="0,6,0,0" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"
-                   Text="{Binding SpeedtestTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}" />
-        </Grid>
-      </GroupBox>
-
-      <GroupBox Header="Home Assistant" Margin="0,12,0,0" Padding="8">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-          </Grid.RowDefinitions>
-
-          <Label Grid.Row="0" Content="_URL:" Target="{Binding ElementName=UrlBox}" />
-          <TextBox x:Name="UrlBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" VerticalAlignment="Center"
-                   IsEnabled="{Binding CanEditSettings}"
-                   Text="{Binding HomeAssistantUrl, UpdateSourceTrigger=PropertyChanged}" />
-
-          <Label Grid.Row="1" Margin="0,6,0,0" Content="Access t_oken:" Target="{Binding ElementName=TokenBox}" />
-          <PasswordBox x:Name="TokenBox" Grid.Row="1" Grid.Column="1" Margin="0,6,0,0" VerticalAlignment="Center" PasswordChanged="OnTokenChanged" />
-          <Button Grid.Row="1" Grid.Column="2" Margin="6,6,0,0" Padding="8,1" Content="_Clear" Command="{Binding ClearTokenCommand}" />
-          <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Hint}" Text="{Binding TokenStatusText}" />
-
-          <Label Grid.Row="3" Margin="0,6,0,0" Content="_Download entity:" Target="{Binding ElementName=DownloadBox}" />
-          <TextBox x:Name="DownloadBox" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0" VerticalAlignment="Center"
-                   IsEnabled="{Binding CanEditSettings}"
-                   Text="{Binding DownloadEntityId, UpdateSourceTrigger=PropertyChanged}" />
-
-          <Label Grid.Row="4" Margin="0,6,0,0" Content="U_pload entity:" Target="{Binding ElementName=UploadBox}" />
-          <TextBox x:Name="UploadBox" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,6,0,0" VerticalAlignment="Center"
-                   IsEnabled="{Binding CanEditSettings}"
-                   Text="{Binding UploadEntityId, UpdateSourceTrigger=PropertyChanged}" />
-
-          <TextBlock Grid.Row="5" Grid.Column="1" Margin="0,8,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding TestResult}">
-            <TextBlock.Style>
-              <Style TargetType="TextBlock">
-                <Setter Property="Foreground" Value="Firebrick" />
-                <Style.Triggers>
-                  <DataTrigger Binding="{Binding TestPassed}" Value="True">
-                    <Setter Property="Foreground" Value="ForestGreen" />
-                  </DataTrigger>
-                  <DataTrigger Binding="{Binding TestHomeAssistantCommand.IsRunning}" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
-                  </DataTrigger>
-                </Style.Triggers>
-              </Style>
-            </TextBlock.Style>
-          </TextBlock>
-          <Button Grid.Row="5" Grid.Column="2" Margin="6,8,0,0" Padding="8,1" VerticalAlignment="Top" Content="T_est"
-                  ToolTip="Reads each entity's value from Home Assistant and sets it to the same value"
-                  Command="{Binding TestHomeAssistantCommand}" />
-        </Grid>
-      </GroupBox>
-    </StackPanel>
-  </DockPanel>
+  </StackPanel>
 </Window>

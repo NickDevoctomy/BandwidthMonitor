@@ -12,7 +12,7 @@
     <Product>Bandwidth Monitor</Product>
     <!-- Every assembly and the MSI get VersionPrefix.<revision>, with the revision a "*" wildcard gives, worked out once
          per build (Directory.Build.targets). -->
-    <VersionPrefix>1.0.0</VersionPrefix>
+    <VersionPrefix>1.1.0</VersionPrefix>
     <BuildRevisionFile>$(MSBuildThisFileDirectory)artifacts\build-revision.txt</BuildRevisionFile>
   </PropertyGroup>
 

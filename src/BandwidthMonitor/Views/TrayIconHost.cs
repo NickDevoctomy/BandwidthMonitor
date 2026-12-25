@@ -40,6 +40,7 @@ public sealed class TrayIconHost : IDisposable
             ToolTipText = _viewModel.ToolTipText,
             Icon = CurrentIcon(),
             MenuActivation = PopupActivationMode.RightClick,
+            DoubleClickCommand = _viewModel.OpenSettingsCommand,
         };
         _icon.ForceCreate(enablesEfficiencyMode: false);
 

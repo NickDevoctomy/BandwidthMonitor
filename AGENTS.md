@@ -91,6 +91,9 @@ Layout:
 - **MVVM.**
   - View models use CommunityToolkit.Mvvm (`[ObservableProperty]` on partial properties, `[RelayCommand]`).
   - Code-behind in `Views/` is limited to what WPF can't bind (the `PasswordBox`). Logic goes in view models.
+- **Look.** The tray app uses .NET's built-in Fluent theme (`ThemeMode="System"` in `App.xaml`), which follows the Windows
+  light or dark mode. Use the theme's brushes with `DynamicResource` (e.g. `SystemFillColorCriticalBrush`), never fixed
+  colours, and base any style for a themed control on the theme's own.
 - **Settings.**
   - Settings live in `%ProgramData%\BandwidthMonitor\settings.json`, written only by the service.
   - `MonitorSettings.Validate` and `Normalize` are the one place for ranges and clean-up.
